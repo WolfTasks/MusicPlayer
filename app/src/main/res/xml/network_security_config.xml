@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Plain HTTP is allowed here on purpose: self-hosted Subsonic/Jellyfin servers on the LAN usually
+  run on http://192.168.x.x, and the network security config can only match exact domains, not
+  IP ranges. The real restriction lives in code: domain/CleartextPolicy allows http:// only for
+  private/loopback/link-local IPs and localhost, *.local, *.home.arpa. Every server URL must pass
+  CleartextPolicy.isAllowed() before it is stored or requested.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
