@@ -21,6 +21,7 @@ import com.wolf.musicplayer.domain.model.QueueContext
 import com.wolf.musicplayer.domain.model.Song
 import com.wolf.musicplayer.service.MusicService
 import com.wolf.musicplayer.service.parseSongId
+import com.wolf.musicplayer.service.toMediaItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -295,14 +296,7 @@ class PlayerViewModel
                     } else {
                         0
                     }
-                val items =
-                    activeQueue.map { song ->
-                        MediaItem
-                            .Builder()
-                            .setMediaId("song:${song.id}")
-                            .setUri(song.localPath ?: song.cachedPath ?: "")
-                            .build()
-                    }
+                val items = activeQueue.map { song -> song.toMediaItem("song:${song.id}") }
                 // Save before setMediaItems so cold-start resumption sees the session even if the process is killed during prepare
                 activeQueue.getOrNull(activeIndex)?.let { song ->
                     playbackSessionRepository.save(queueContext, song.id)
@@ -357,14 +351,7 @@ class PlayerViewModel
                         currentQueue
                     }
                 val newIndex = activeQueue.indexOfFirst { it.id == songId }.coerceAtLeast(0)
-                val items =
-                    activeQueue.map { song ->
-                        MediaItem
-                            .Builder()
-                            .setMediaId("song:${song.id}")
-                            .setUri(song.localPath ?: song.cachedPath ?: "")
-                            .build()
-                    }
+                val items = activeQueue.map { song -> song.toMediaItem("song:${song.id}") }
                 currentSongId = null
                 activeQueue.getOrNull(newIndex)?.let { song ->
                     playbackSessionRepository.save(currentQueueContext, song.id, position)

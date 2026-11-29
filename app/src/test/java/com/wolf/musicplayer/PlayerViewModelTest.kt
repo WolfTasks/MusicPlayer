@@ -180,6 +180,22 @@ class PlayerViewModelTest {
         }
 
     @Test
+    fun `playSongs attaches title, artist and album so notification and lock screen can show them`() =
+        runTest(dispatcher) {
+            val vm = createViewModel()
+            val items = slot<List<MediaItem>>()
+            every { controller.setMediaItems(capture(items), any<Int>(), any<Long>()) } returns Unit
+
+            vm.playSongs(songs, startIndex = 0)
+            advanceUntilIdle()
+
+            val metadata = items.captured.first().mediaMetadata
+            assertEquals("Song 1", metadata.title.toString())
+            assertEquals("Artist", metadata.artist.toString())
+            assertEquals("Album", metadata.albumTitle.toString())
+        }
+
+    @Test
     fun `playSongs with shuffle uses permuted order and starts at the chosen song`() =
         runTest(dispatcher) {
             // Enable shuffle while the controller is still connecting (toggleShuffle then only flips state).
@@ -377,6 +393,24 @@ class PlayerViewModelTest {
             verify { controller.setMediaItems(any(), 1, 55_000L) }
             verify { sessionRepository.save(QueueContext.AllSongs, 2L, 55_000L) }
             verify(exactly = 2) { controller.play() } // once from playSongs, once to resume
+        }
+
+    @Test
+    fun `toggleShuffle keeps title, artist and album on the rebuilt queue`() =
+        runTest(dispatcher) {
+            val vm = createViewModel()
+            playing(vm, startIndex = 1)
+            every { shuffler.permute(songs, any()) } returns listOf(songs[2], songs[1], songs[0])
+            val items = slot<List<MediaItem>>()
+            every { controller.setMediaItems(capture(items), any<Int>(), any<Long>()) } returns Unit
+
+            vm.toggleShuffle()
+            advanceUntilIdle()
+
+            val metadata = items.captured.first().mediaMetadata
+            assertEquals("Song 3", metadata.title.toString())
+            assertEquals("Artist", metadata.artist.toString())
+            assertEquals("Album", metadata.albumTitle.toString())
         }
 
     @Test
