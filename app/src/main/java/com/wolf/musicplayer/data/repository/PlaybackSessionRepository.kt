@@ -1,6 +1,7 @@
 package com.wolf.musicplayer.data.repository
 
 import android.content.Context
+import androidx.core.content.edit
 import com.wolf.musicplayer.domain.model.QueueContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -19,13 +20,12 @@ class PlaybackSessionRepository
             songId: Long,
             positionMs: Long = 0L,
         ) {
-            prefs
-                .edit()
-                .putString("context_type", queueContext.toTypeString())
-                .putString("context_id", queueContext.toIdString())
-                .putLong("last_song_id", songId)
-                .putLong("position_ms", positionMs)
-                .apply()
+            prefs.edit {
+                putString("context_type", queueContext.toTypeString())
+                putString("context_id", queueContext.toIdString())
+                putLong("last_song_id", songId)
+                putLong("position_ms", positionMs)
+            }
         }
 
         fun load(): Triple<QueueContext, Long, Long>? {

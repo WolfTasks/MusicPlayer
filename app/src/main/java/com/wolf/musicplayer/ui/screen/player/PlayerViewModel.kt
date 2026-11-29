@@ -421,6 +421,5 @@ class PlayerViewModel
         override fun onCleared() {
             positionTracker?.cancel()
             controller?.release()
-            super.onCleared()
         }
     }

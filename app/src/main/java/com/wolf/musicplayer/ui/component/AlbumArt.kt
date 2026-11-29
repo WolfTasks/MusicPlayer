@@ -20,9 +20,9 @@ import coil.compose.SubcomposeAsyncImage
 @Composable
 fun AlbumArt(
     artUrl: String?,
+    modifier: Modifier = Modifier,
     size: Dp = 56.dp,
     cornerRadius: Dp = 8.dp,
-    modifier: Modifier = Modifier,
 ) {
     SubcomposeAsyncImage(
         model = artUrl,
