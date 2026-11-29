@@ -26,7 +26,6 @@
         <activity
                 android:name=".MainActivity"
                 android:exported="true"
-                android:label="@string/app_name"
                 android:theme="@style/Theme.MusicPlayer">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -39,10 +38,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Exported without a permission on purpose: system UI, Bluetooth, Android Auto and
+             Wear must be able to bind as MediaController (standard for a MediaSessionService). -->
         <service
             android:name=".service.MusicService"
             android:foregroundServiceType="mediaPlayback"
-            android:exported="true">
+            android:exported="true"
+            tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
             </intent-filter>
